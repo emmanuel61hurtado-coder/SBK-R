@@ -37,3 +37,9 @@ export function fmtLap(ms: number): string {
 export function fmtDate(ms: number): string {
   return new Date(ms).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
 }
+
+/** Fecha local de hoy, AAAA-MM-DD. */
+export function today(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

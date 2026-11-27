@@ -89,6 +89,8 @@ const subscribe = (l: () => void) => {
 };
 
 export const useData = () => useSyncExternalStore(subscribe, () => data, () => data);
+/** Para las pantallas: el diseño principal solo las muestra cuando los datos ya cargaron. */
+export const useStore = () => useData() as Data;
 export const useDataError = () => useSyncExternalStore(subscribe, () => error, () => error);
 
 /** Sustituye el elemento con el mismo id o lo añade al final. */
