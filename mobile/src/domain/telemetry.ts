@@ -1,7 +1,7 @@
 import { angleDiffDeg, bearingDeg, distanceM } from './geo.ts';
 import type { Point, Quality, Sample, Summary } from './types.ts';
 
-export const ALGORITHM_VERSION = 'gps-1';
+export const ALGORITHM_VERSION = 'gps-2';
 
 /** Umbrales iniciales. Pendientes de ajustar con pruebas de campo. */
 export const LIMITS = {
@@ -65,6 +65,9 @@ function withSpeed(samples: Sample[]): Timed[] {
   return out;
 }
 
+/** Un intervalo es de movimiento si lo es alguno de sus extremos. Vale para distancia y tiempo. */
+const isMoving = (a: number | null, b: number | null) => (a ?? 0) > LIMITS.movingMps || (b ?? 0) > LIMITS.movingMps;
+
 /** Mayor valor sostenido en dos muestras consecutivas del mismo segmento. */
 function sustainedMax(points: Point[], value: (p: Point) => number | null): number | null {
   let best: number | null = null;
@@ -89,8 +92,7 @@ export function buildSeries(samples: Sample[], startedAt: number): Point[] {
     const next = timed[i + 1];
     if (prev && prev.segment === s.segment) {
       const dt = (s.t - prev.t) / 1000;
-      const moving = (s.v ?? 0) > LIMITS.movingMps || (prev.v ?? 0) > LIMITS.movingMps;
-      if (moving && dt <= LIMITS.maxGapS) distance += distanceM(prev, s);
+      if (isMoving(prev.v, s.v) && dt <= LIMITS.maxGapS) distance += distanceM(prev, s);
     }
     const around =
       prev && next && prev.segment === s.segment && next.segment === s.segment && (next.t - prev.t) / 1000 <= 4;
@@ -168,7 +170,7 @@ export function analyze(
     const a = points[i - 1];
     const b = points[i];
     const dt = b.t - a.t;
-    if (a.segment === b.segment && dt <= LIMITS.maxGapS && (b.speed ?? 0) > LIMITS.movingMps) movingS += dt;
+    if (a.segment === b.segment && dt <= LIMITS.maxGapS && isMoving(a.speed, b.speed)) movingS += dt;
   }
   const distance = points.length ? points[points.length - 1].distance : 0;
   const positive = (v: number | null) => (v !== null && v > 0 ? v : null);

@@ -97,6 +97,16 @@ test('parado no acumula distancia por la deriva del GPS', () => {
   assert.equal(analyze(s, times(s)).summary.distanceM, 0);
 });
 
+test('al arrancar y frenar, la velocidad media no supera la máxima', () => {
+  // Intervalos con un extremo parado: cuentan igual para la distancia y para el tiempo.
+  const speeds = [0, 0, 10, 10, 10, 0, 0, 10, 10, 0];
+  let d = 0;
+  const s = speeds.map((v, i) => sample(offset(origin, 90, (d += 10)), i, { speed: v }));
+  const { summary } = analyze(s, times(s));
+  assert.ok(summary.avgSpeedMps! <= summary.maxSpeedMps! + 0.01, `${summary.avgSpeedMps} > ${summary.maxSpeedMps}`);
+  near(summary.avgSpeedMps, summary.distanceM / summary.movingS, 0.1);
+});
+
 test('no se suma distancia a través de una pausa ni de un hueco largo', () => {
   const a = straight(11, 10);
   const jumped = (segment: number, at: number) =>
