@@ -60,6 +60,8 @@ export type Ride = {
   endedAt: number;
   pausedMs: number;
   summary: Summary;
+  /** Vueltas que el piloto descartó. */
+  excludedLaps?: number[];
 };
 
 export type Line = { a: Coordinate; b: Coordinate; headingDeg: number };
