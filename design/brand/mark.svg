@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Trazada">
+  <rect width="64" height="64" rx="14" fill="#0B0E13"/>
+  <path d="M15 51C15 28 28 15 51 15" fill="none" stroke="#C6F432" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="36" cy="36" r="6" fill="#F2F5F8"/>
+</svg>
