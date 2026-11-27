@@ -68,3 +68,14 @@ Estado de todas: **aceptadas el 27-11-2026** con la aprobación de la Fase 2.
 ## ADR-014 · Java 21
 **Decisión:** compilar para Java 21.
 **Motivo:** es LTS y es la versión instalada en el equipo de desarrollo. Migrar a una LTS posterior se valora en la Fase 8.
+
+## ADR-015 · Una sola base de código para web, Android e iOS
+**Fecha:** 27-11-2026. **Origen:** el propietario pide una primera versión para teléfonos, computadores y cualquier dispositivo.
+**Decisión:** la app Expo se publica también como web adaptable. Sustituye al supuesto S2 (“Android primero”) y adelanta iOS y web.
+**Grabación en la 1.0:** `expo-location` en todas las plataformas. El módulo Kotlin propio (ADR-003) y las dos bases (ADR-004) se aplazan.
+**Almacenamiento:** IndexedDB en web y SQLite (`expo-sqlite`) en Android e iOS, tras una misma interfaz.
+**Límites que se deben mostrar al usuario:**
+- En web la grabación solo funciona con la app visible y la pantalla encendida.
+- En Android e iOS, grabar en segundo plano requiere una compilación propia; no se puede dar por válido sin probarlo en un teléfono.
+- En un computador sin GPS la ubicación es aproximada; sirve sobre todo para consultar y gestionar.
+**Fase 3:** el prototipo separado se sustituye por la propia app, usando la marca y los tokens ya definidos.
