@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "Trazada",
+    "slug": "trazada",
+    "scheme": "trazada",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0E13",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sbkr.trazada"
+    },
+    "android": {
+      "package": "com.sbkr.trazada",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0E13",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Trazada",
+      "shortName": "Trazada",
+      "themeColor": "#0B0E13",
+      "backgroundColor": "#0B0E13"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Trazada usa tu ubicación para grabar el recorrido que tú inicias.",
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": true,
+          "motionUsagePermission": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
