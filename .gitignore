@@ -1,0 +1,40 @@
+# Secretos (el repositorio es público: nunca subir claves)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+google-services.json
+GoogleService-Info.plist
+secrets/
+application-local.yml
+application-local.properties
+
+# Backend (Java / Maven)
+backend/target/
+*.class
+*.log
+
+# App móvil (Node / Expo / Android)
+node_modules/
+.expo/
+dist/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.ipa
+
+# Datos personales de pruebas de campo (trazas GPS reales)
+field-data/
+
+# Editores y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
