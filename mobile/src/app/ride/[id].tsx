@@ -28,7 +28,7 @@ function ExportDialog({ ride, samples, onClose }: { ride: Ride; samples: Sample[
   const { zones } = useStore();
   const [format, setFormat] = useState<'gpx' | 'kml' | 'csv'>('gpx');
   const [hide, setHide] = useState(true);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
   return (
     <Dialog visible title="Exportar recorrido" onClose={onClose}>
@@ -38,7 +38,7 @@ function ExportDialog({ ride, samples, onClose }: { ride: Ride; samples: Sample[
       ) : (
         <T muted small>No tienes zonas de privacidad. Puedes crearlas en Ajustes.</T>
       )}
-      {status ? <Notice>{status}</Notice> : null}
+      {status ? <Notice kind={status.ok ? 'success' : 'danger'}>{status.text}</Notice> : null}
       <T muted small>Segundos que se recortan del inicio y del final (el original no cambia):</T>
       <Form
         fields={[
@@ -58,8 +58,8 @@ function ExportDialog({ ride, samples, onClose }: { ride: Ride; samples: Sample[
           const type = { gpx: 'application/gpx+xml', kml: 'application/vnd.google-earth.kml+xml', csv: 'text/csv' }[format];
           setStatus(null);
           shareText(name, content, type)
-            .then(() => setStatus(`Archivo ${name} generado.`))
-            .catch((e) => setStatus(`No se pudo exportar: ${e instanceof Error ? e.message : e}`));
+            .then(() => setStatus({ ok: true, text: `Archivo ${name} generado.` }))
+            .catch((e) => setStatus({ ok: false, text: `No se pudo exportar: ${e instanceof Error ? e.message : e}` }));
         }}
       />
     </Dialog>

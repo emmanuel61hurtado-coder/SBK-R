@@ -75,7 +75,9 @@ function Setup() {
         <Text accessibilityLiveRegion="assertive" style={styles.huge}>
           {count}
         </Text>
-        <Button big label="Cancelar" onPress={() => setCount(null)} />
+        <Row>
+          <Button big label="Cancelar" onPress={() => setCount(null)} />
+        </Row>
       </View>
     );
   }
