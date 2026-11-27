@@ -36,7 +36,7 @@
     "ios": "expo start --ios",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "build:web": "expo export --platform web",
+    "build:web": "expo export --platform web --clear && node scripts/pwa.mjs",
     "serve:web": "node scripts/serve-web.mjs"
   },
   "private": true
