@@ -10,7 +10,7 @@ Aplicación propia para motociclistas: registro de recorridos, telemetría estim
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Investigación | Aprobada — [informe](docs/fase-1/INFORME-INVESTIGACION.md) |
-| 2 | Análisis funcional y arquitectura | En curso — `docs/fase-2/` |
+| 2 | Análisis funcional y arquitectura | Entregada, pendiente de aprobación — [índice](docs/fase-2/README.md) |
 | 3 | Diseño de interfaz y prototipo | Pendiente |
 | 4 | Backend | Pendiente |
 | 5 | App móvil | Pendiente |
