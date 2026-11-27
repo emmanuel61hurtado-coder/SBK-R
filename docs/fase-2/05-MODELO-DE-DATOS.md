@@ -47,6 +47,7 @@ erDiagram
 |---|---|---|
 | `consent` | user_id, type, policy_version, granted_at, revoked_at | Solo se añade historial |
 | `privacy_zone` | user_id, name, latitude, longitude, radius_m | `radius_m between 100 and 2000` |
+| `data_export` | user_id, status, storage_key, expires_at | El enlace de descarga es temporal |
 | `deletion_request` | user_id, requested_at, completed_at | Sin datos personales tras completar |
 
 ### media
