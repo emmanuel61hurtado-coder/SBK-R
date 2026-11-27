@@ -1,31 +1,50 @@
 # Registro de licencias y atribuciones
 
-Estado: **candidatas**. Todavía no se ha incorporado ninguna dependencia ni recurso de terceros al repositorio.
+Estado a 27-11-2026: la app ya incorpora dependencias; el backend todavía no.
 
-La licencia indicada es la declarada en el registro del paquete para esa versión, consultada el 27-11-2026. Al incorporar cada dependencia se revisará también su árbol transitivo.
+## App: dependencias directas incorporadas
 
-## App móvil (fuente: npm)
+Licencia declarada por cada paquete instalado.
 
 | Paquete | Versión | Licencia |
 |---|---|---|
+| @expo/metro-runtime | 58.0.17 | MIT |
 | expo | 58.1.0 | MIT |
-| expo-modules-core | 58.2.0 | MIT |
+| expo-constants | 58.0.16 | MIT |
+| expo-file-system | 58.0.15 | MIT |
+| expo-keep-awake | 58.0.4 | MIT |
+| expo-linking | 58.0.17 | MIT |
+| expo-location | 58.0.23 | MIT |
 | expo-router | 58.0.33 | MIT |
+| expo-sharing | 58.0.24 | MIT |
 | expo-sqlite | 58.0.18 | MIT |
-| expo-secure-store | 58.0.3 | MIT |
+| expo-status-bar | 58.0.5 | MIT |
+| expo-task-manager | 58.0.14 | MIT |
+| react | 19.3.0 | MIT |
+| react-dom | 19.3.0 | MIT |
 | react-native | 0.88.1 | MIT |
-| react | 19.3.1 (la plantilla de Expo fija 19.3.0) | MIT |
-| typescript | 6.0.3 | Apache-2.0 |
-| @rnmapbox/maps | 10.3.19 | MIT (el SDK de Mapbox tiene términos propios y de pago) |
-| @shopify/react-native-skia | 2.14.0 | MIT |
-| victory-native | 43.1.0 | MIT |
-| react-native-reanimated | 4.8.0 | MIT |
-| react-native-gesture-handler | 3.5.0 | MIT |
-| zustand | 5.1.0 | MIT |
-| @tanstack/react-query | 5.108.4 | MIT |
-| lucide-react-native | 1.82.0 | ISC |
+| react-native-safe-area-context | 5.11.1 | MIT |
+| react-native-screens | 4.30.1 | MIT |
+| react-native-svg | 15.16.0 | MIT |
+| react-native-web | 0.21.4 | MIT |
 
-## Backend (fuente: POM en Maven Central)
+### Solo para desarrollo
+
+| Paquete | Versión | Licencia |
+|---|---|---|
+| @types/node | 24.19.4 | MIT |
+| @types/react | 19.3.3 | MIT |
+| typescript | 6.0.3 | Apache-2.0 |
+
+### Dependencias transitivas
+
+La mayoría son MIT, ISC o BSD. Requieren atención antes de distribuir: paquetes MPL-2.0 (herramientas de compilación), uno CC-BY-4.0 (`caniuse-lite`, exige atribución), uno Python-2.0 y uno de licencia doble BSD-3-Clause o GPL-2.0, que se usa bajo BSD. La lista completa está en `mobile/package-lock.json`. Falta generar el aviso de licencias que acompañará a la app.
+
+### Plantilla
+
+`mobile/` partió de la plantilla de Expo (MIT, © 650 Industries). Su aviso se conserva en `mobile/LICENSE-plantilla-expo`.
+
+## Backend previsto, aún sin incorporar (fuente: POM en Maven Central)
 
 | Artefacto | Versión | Licencia |
 |---|---|---|
@@ -39,13 +58,13 @@ La licencia indicada es la declarada en el registro del paquete para esa versió
 
 ## Por verificar al incorporar
 
-Spring Security, Nimbus JOSE+JWT, JUnit 5, Mockito, Jest, React Native Testing Library, Maestro, PostgreSQL, tipografías e iconos.
+Spring Security, Nimbus JOSE+JWT, JUnit 5, Mockito, PostgreSQL y las tipografías de la marca (la app usa hoy las del sistema).
 
 ## Datos y servicios
 
 | Recurso | Condición | Obligación |
 |---|---|---|
-| OpenStreetMap (1.1) | ODbL | Atribución y compartir igual en bases derivadas |
+| OpenStreetMap (mapa de fondo) | Datos ODbL; [política de uso de teselas](https://operations.osmfoundation.org/policies/tiles/) | Atribución visible; no usar los servidores públicos en producción |
 | Mapbox | Términos comerciales | Token, atribución y facturación por uso |
 | Proveedor de clima | Por elegir | Revisar uso comercial y atribución |
 
