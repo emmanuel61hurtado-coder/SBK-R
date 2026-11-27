@@ -1,0 +1,945 @@
+openapi: 3.1.0
+info:
+  title: SBK-R API
+  version: 0.1.0
+  description: |
+    Contrato v0 del MVP. Unidades SI, fechas ISO 8601 en UTC, errores `application/problem+json`.
+    Comunidad (1.1) y emergencias (1.2) no forman parte de esta versión.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Desarrollo local
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: me
+  - name: privacy
+  - name: media
+  - name: garage
+  - name: circuits
+  - name: rides
+
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '202': { description: Solicitud aceptada. La respuesta no revela si el correo ya existe. }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/verify-email:
+    post:
+      tags: [auth]
+      operationId: verifyEmail
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '204': { description: Correo verificado }
+        '400': { $ref: '#/components/responses/Invalid' }
+  /auth/verify-email/resend:
+    post:
+      tags: [auth]
+      operationId: resendVerification
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '202': { description: Aceptada }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: Tokens rotados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '204': { description: Token revocado }
+  /auth/password/forgot:
+    post:
+      tags: [auth]
+      operationId: forgotPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '202': { description: Aceptada }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/password/reset:
+    post:
+      tags: [auth]
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetPasswordRequest' }
+      responses:
+        '204': { description: Contraseña cambiada y sesiones revocadas }
+        '400': { $ref: '#/components/responses/Invalid' }
+
+  /me:
+    get:
+      tags: [me]
+      operationId: getMe
+      responses:
+        '200':
+          description: Perfil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [me]
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeUpdate' }
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+  /me/deletion:
+    post:
+      tags: [me]
+      operationId: deleteAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordConfirmation' }
+      responses:
+        '202': { description: Borrado programado y sesiones revocadas }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/exports:
+    post:
+      tags: [privacy]
+      operationId: requestDataExport
+      responses:
+        '202':
+          description: Exportación en preparación
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataExport' }
+  /me/exports/{exportId}:
+    parameters:
+      - { name: exportId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [privacy]
+      operationId: getDataExport
+      responses:
+        '200':
+          description: Estado y enlace temporal de descarga
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataExport' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /me/consents:
+    get:
+      tags: [privacy]
+      operationId: listConsents
+      responses:
+        '200':
+          description: Historial de consentimientos
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Consent' } }
+    post:
+      tags: [privacy]
+      operationId: recordConsent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsentChange' }
+      responses:
+        '201': { description: Registrado }
+  /me/privacy-zones:
+    get:
+      tags: [privacy]
+      operationId: listPrivacyZones
+      responses:
+        '200':
+          description: Zonas
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PrivacyZone' } }
+  /me/privacy-zones/{zoneId}:
+    parameters:
+      - { name: zoneId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [privacy]
+      operationId: putPrivacyZone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrivacyZone' }
+      responses:
+        '200': { description: Actualizada }
+        '201': { description: Creada }
+    delete:
+      tags: [privacy]
+      operationId: deletePrivacyZone
+      responses:
+        '204': { description: Eliminada }
+
+  /media:
+    post:
+      tags: [media]
+      operationId: uploadImage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream }
+      responses:
+        '201':
+          description: Imagen saneada y sin metadatos EXIF
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Media' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+  /media/{mediaId}:
+    parameters:
+      - { name: mediaId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [media]
+      operationId: getImage
+      responses:
+        '200':
+          description: Contenido de la imagen
+          content:
+            image/jpeg: {}
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /motorcycles:
+    get:
+      tags: [garage]
+      operationId: listMotorcycles
+      parameters:
+        - $ref: '#/components/parameters/UpdatedAfter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Motos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MotorcyclePage' }
+  /motorcycles/order:
+    put:
+      tags: [garage]
+      operationId: reorderMotorcycles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: string, format: uuid }, uniqueItems: true }
+      responses:
+        '204': { description: Orden guardado }
+  /motorcycles/{motorcycleId}:
+    parameters:
+      - $ref: '#/components/parameters/MotorcycleId'
+    get:
+      tags: [garage]
+      operationId: getMotorcycle
+      responses:
+        '200':
+          description: Moto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Motorcycle' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [garage]
+      operationId: putMotorcycle
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Motorcycle' }
+      responses:
+        '200': { description: Actualizada }
+        '201': { description: Creada }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+    delete:
+      tags: [garage]
+      operationId: deleteMotorcycle
+      responses:
+        '204': { description: Eliminada. Sus recorridos se conservan sin moto. }
+  /motorcycles/{motorcycleId}/{collection}:
+    parameters:
+      - $ref: '#/components/parameters/MotorcycleId'
+      - $ref: '#/components/parameters/GarageCollection'
+    get:
+      tags: [garage]
+      operationId: listGarageRecords
+      parameters:
+        - $ref: '#/components/parameters/UpdatedAfter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Registros
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GarageRecordPage' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /motorcycles/{motorcycleId}/{collection}/{recordId}:
+    parameters:
+      - $ref: '#/components/parameters/MotorcycleId'
+      - $ref: '#/components/parameters/GarageCollection'
+      - { name: recordId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [garage]
+      operationId: putGarageRecord
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GarageRecord' }
+      responses:
+        '200': { description: Actualizado }
+        '201': { description: Creado }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+    delete:
+      tags: [garage]
+      operationId: deleteGarageRecord
+      responses:
+        '204': { description: Eliminado }
+
+  /circuits:
+    get:
+      tags: [circuits]
+      operationId: listCircuits
+      parameters:
+        - $ref: '#/components/parameters/UpdatedAfter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Circuitos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CircuitPage' }
+  /circuits/{circuitId}:
+    parameters:
+      - { name: circuitId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [circuits]
+      operationId: getCircuit
+      responses:
+        '200':
+          description: Circuito
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Circuit' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [circuits]
+      operationId: putCircuit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Circuit' }
+      responses:
+        '200': { description: Actualizado }
+        '201': { description: Creado }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+    delete:
+      tags: [circuits]
+      operationId: deleteCircuit
+      responses:
+        '204': { description: Eliminado }
+
+  /rides:
+    get:
+      tags: [rides]
+      operationId: listRides
+      parameters:
+        - $ref: '#/components/parameters/UpdatedAfter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - { name: motorcycleId, in: query, schema: { type: string, format: uuid } }
+        - { name: mode, in: query, schema: { $ref: '#/components/schemas/RideMode' } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Recorridos, incluidos los borrados si se usa updatedAfter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RidePage' }
+  /rides/{rideId}:
+    parameters:
+      - $ref: '#/components/parameters/RideId'
+    get:
+      tags: [rides]
+      operationId: getRide
+      responses:
+        '200':
+          description: Recorrido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ride' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [rides]
+      operationId: putRide
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Ride' }
+      responses:
+        '200': { description: Actualizado }
+        '201': { description: Creado en estado UPLOADING }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '403': { $ref: '#/components/responses/EmailNotVerified' }
+        '410': { $ref: '#/components/responses/Gone' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+    delete:
+      tags: [rides]
+      operationId: deleteRide
+      responses:
+        '204': { description: Marcado para borrado }
+  /rides/{rideId}/chunks/{seq}:
+    parameters:
+      - $ref: '#/components/parameters/RideId'
+      - { name: seq, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 9999 } }
+    put:
+      tags: [rides]
+      operationId: putTelemetryChunk
+      parameters:
+        - name: X-Content-SHA256
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[a-f0-9]{64}$' }
+      requestBody:
+        required: true
+        description: JSON `sbkr-telemetry/1` comprimido con gzip. Máximo 2 MiB comprimido y 20 MiB descomprimido.
+        content:
+          application/gzip: {}
+      responses:
+        '204': { description: Guardado }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+    get:
+      tags: [rides]
+      operationId: getTelemetryChunk
+      responses:
+        '200':
+          description: Fragmento
+          content:
+            application/gzip: {}
+        '404': { $ref: '#/components/responses/NotFound' }
+  /rides/{rideId}/complete:
+    parameters:
+      - $ref: '#/components/parameters/RideId'
+    post:
+      tags: [rides]
+      operationId: completeRide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chunkCount]
+              properties:
+                chunkCount: { type: integer, minimum: 0, maximum: 10000 }
+      responses:
+        '200':
+          description: Recorrido listo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ride' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Faltan fragmentos
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/MissingChunksProblem' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  parameters:
+    UpdatedAfter: { name: updatedAfter, in: query, schema: { type: string, format: date-time } }
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: Versión actual. Obligatoria al actualizar; se omite al crear.
+      schema: { type: string }
+    MotorcycleId: { name: motorcycleId, in: path, required: true, schema: { type: string, format: uuid } }
+    RideId: { name: rideId, in: path, required: true, schema: { type: string, format: uuid } }
+    GarageCollection:
+      name: collection
+      in: path
+      required: true
+      schema: { type: string, enum: [tire-sets, pressure-logs, maintenance, parts, reminders] }
+
+  responses:
+    Invalid: { description: Datos no válidos, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Unauthorized: { description: No autenticado, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    EmailNotVerified: { description: Correo sin verificar, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    NotFound: { description: No existe o pertenece a otra persona, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Conflict: { description: Conflicto con el estado actual, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Gone: { description: El recurso fue eliminado, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    PreconditionFailed: { description: Versión desactualizada, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    TooLarge: { description: Contenido demasiado grande, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    UnsupportedMedia: { description: Tipo no admitido, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    TooManyRequests: { description: Límite de peticiones, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+
+  schemas:
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    MissingChunksProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            missing: { type: array, items: { type: integer } }
+
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, maxLength: 200 }
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName, policyVersion]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 10, maxLength: 128 }
+        displayName: { type: string, minLength: 1, maxLength: 60 }
+        locale: { type: string, default: es-CO }
+        policyVersion: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, maxLength: 128 }
+        deviceName: { type: string, maxLength: 80 }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, maxLength: 200 }
+    ResetPasswordRequest:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token: { type: string, maxLength: 200 }
+        newPassword: { type: string, minLength: 10, maxLength: 128 }
+    PasswordConfirmation:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, maxLength: 128 }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresInSeconds: { type: integer }
+
+    Me:
+      type: object
+      required: [id, email, emailVerified, displayName, units, locale]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        displayName: { type: string }
+        units: { type: string, enum: [METRIC, IMPERIAL] }
+        locale: { type: string }
+    MeUpdate:
+      type: object
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 60 }
+        units: { type: string, enum: [METRIC, IMPERIAL] }
+        locale: { type: string }
+    DataExport:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, READY, EXPIRED, FAILED] }
+        downloadUrl: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }
+    ConsentChange:
+      type: object
+      required: [type, policyVersion, granted]
+      properties:
+        type: { type: string, enum: [PRIVACY_POLICY, WEATHER_LOOKUP, DIAGNOSTICS] }
+        policyVersion: { type: string }
+        granted: { type: boolean }
+    Consent:
+      allOf:
+        - $ref: '#/components/schemas/ConsentChange'
+        - type: object
+          required: [recordedAt]
+          properties:
+            recordedAt: { type: string, format: date-time }
+    PrivacyZone:
+      type: object
+      required: [name, center, radiusM]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        name: { type: string, maxLength: 60 }
+        center: { $ref: '#/components/schemas/Coordinate' }
+        radiusM: { type: integer, minimum: 100, maximum: 2000 }
+    Media:
+      type: object
+      required: [id, width, height]
+      properties:
+        id: { type: string, format: uuid }
+        width: { type: integer }
+        height: { type: integer }
+
+    SyncMeta:
+      type: object
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        version: { type: integer, readOnly: true }
+        updatedAt: { type: string, format: date-time, readOnly: true }
+        deletedAt: { type: [string, 'null'], format: date-time, readOnly: true }
+    PageMeta:
+      type: object
+      properties:
+        nextCursor: { type: [string, 'null'] }
+    Coordinate:
+      type: object
+      required: [lat, lon]
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lon: { type: number, minimum: -180, maximum: 180 }
+    Line:
+      type: object
+      required: [a, b]
+      properties:
+        a: { $ref: '#/components/schemas/Coordinate' }
+        b: { $ref: '#/components/schemas/Coordinate' }
+        headingDeg: { type: number, minimum: 0, exclusiveMaximum: 360 }
+
+    Motorcycle:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [brand, model, year]
+          properties:
+            brand: { type: string, minLength: 1, maxLength: 60 }
+            model: { type: string, minLength: 1, maxLength: 80 }
+            year: { type: integer, minimum: 1885, maximum: 2100 }
+            nickname: { type: [string, 'null'], maxLength: 60 }
+            displacementCc: { type: [integer, 'null'], minimum: 1 }
+            powerKw: { type: [number, 'null'], exclusiveMinimum: 0 }
+            weightKg: { type: [number, 'null'], exclusiveMinimum: 0 }
+            vin: { type: [string, 'null'], maxLength: 17 }
+            plate: { type: [string, 'null'], maxLength: 15 }
+            initialOdometerM: { type: integer, minimum: 0, default: 0 }
+            currentOdometerM: { type: integer, readOnly: true }
+            position: { type: integer, minimum: 0 }
+            isDefault: { type: boolean }
+            archived: { type: boolean }
+            photoIds: { type: array, maxItems: 8, items: { type: string, format: uuid } }
+    MotorcyclePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Motorcycle' } }
+
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: string, pattern: '^\d+(\.\d{1,2})?$' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+    TireSet:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [kind, brand, model, mountedOn]
+          properties:
+            kind: { type: string, const: tire-sets }
+            brand: { type: string }
+            model: { type: string }
+            frontSize: { type: string }
+            rearSize: { type: string }
+            mountedOn: { type: string, format: date }
+            mountedOdometerM: { type: integer, minimum: 0 }
+            removedOn: { type: [string, 'null'], format: date }
+    PressureLog:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [kind, tireSetId, measuredAt, condition]
+          properties:
+            kind: { type: string, const: pressure-logs }
+            tireSetId: { type: string, format: uuid }
+            measuredAt: { type: string, format: date-time }
+            frontKpa: { type: [number, 'null'], minimum: 50, maximum: 500 }
+            rearKpa: { type: [number, 'null'], minimum: 50, maximum: 500 }
+            condition: { type: string, enum: [COLD, HOT] }
+            notes: { type: string, maxLength: 1000 }
+    Maintenance:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [kind, performedOn, type]
+          properties:
+            kind: { type: string, const: maintenance }
+            performedOn: { type: string, format: date }
+            odometerM: { type: integer, minimum: 0 }
+            type: { type: string, maxLength: 80 }
+            cost: { $ref: '#/components/schemas/Money' }
+            workshop: { type: string, maxLength: 120 }
+            notes: { type: string, maxLength: 4000 }
+    Part:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [kind, name, quantity]
+          properties:
+            kind: { type: string, const: parts }
+            maintenanceId: { type: [string, 'null'], format: uuid }
+            name: { type: string, maxLength: 120 }
+            reference: { type: string, maxLength: 80 }
+            brand: { type: string, maxLength: 60 }
+            quantity: { type: integer, minimum: 1 }
+            cost: { $ref: '#/components/schemas/Money' }
+            installedOn: { type: [string, 'null'], format: date }
+    Reminder:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [kind, title, status]
+          description: Requiere dueDate o dueOdometerM.
+          properties:
+            kind: { type: string, const: reminders }
+            title: { type: string, maxLength: 120 }
+            dueDate: { type: [string, 'null'], format: date }
+            dueOdometerM: { type: [integer, 'null'], minimum: 0 }
+            repeatMonths: { type: [integer, 'null'], minimum: 1 }
+            repeatM: { type: [integer, 'null'], minimum: 1 }
+            status: { type: string, enum: [ACTIVE, DONE, DISMISSED] }
+    GarageRecord:
+      oneOf:
+        - $ref: '#/components/schemas/TireSet'
+        - $ref: '#/components/schemas/PressureLog'
+        - $ref: '#/components/schemas/Maintenance'
+        - $ref: '#/components/schemas/Part'
+        - $ref: '#/components/schemas/Reminder'
+      discriminator:
+        propertyName: kind
+        mapping:
+          tire-sets: '#/components/schemas/TireSet'
+          pressure-logs: '#/components/schemas/PressureLog'
+          maintenance: '#/components/schemas/Maintenance'
+          parts: '#/components/schemas/Part'
+          reminders: '#/components/schemas/Reminder'
+    GarageRecordPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/GarageRecord' } }
+
+    Circuit:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [name, finishLine]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 100 }
+            finishLine: { $ref: '#/components/schemas/Line' }
+            sectors: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Line' } }
+            referencePolyline: { type: string, maxLength: 200000 }
+            lengthM: { type: number, minimum: 0 }
+    CircuitPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Circuit' } }
+
+    RideMode:
+      type: string
+      enum: [ROAD, TRACK]
+    Lap:
+      type: object
+      required: [number, startedOffsetMs, durationMs, uncertaintyMs, valid]
+      properties:
+        number: { type: integer, minimum: 1 }
+        startedOffsetMs: { type: integer, minimum: 0 }
+        durationMs: { type: integer, minimum: 1 }
+        uncertaintyMs: { type: integer, minimum: 0 }
+        sectorMs: { type: array, items: { type: integer, minimum: 1 } }
+        maxSpeedMps: { type: [number, 'null'], minimum: 0 }
+        valid: { type: boolean }
+        invalidReason: { type: [string, 'null'] }
+    Ride:
+      allOf:
+        - $ref: '#/components/schemas/SyncMeta'
+        - type: object
+          required: [mode, startedAt, endedAt, timezone, durationS, movingS, distanceM, quality, algorithmVersion, mountCalibrated]
+          properties:
+            motorcycleId: { type: [string, 'null'], format: uuid }
+            circuitId: { type: [string, 'null'], format: uuid }
+            mode: { $ref: '#/components/schemas/RideMode' }
+            title: { type: string, maxLength: 120 }
+            notes: { type: string, maxLength: 4000 }
+            favorite: { type: boolean }
+            startedAt: { type: string, format: date-time }
+            endedAt: { type: string, format: date-time }
+            timezone: { type: string }
+            durationS: { type: integer, minimum: 0 }
+            movingS: { type: integer, minimum: 0 }
+            distanceM: { type: number, minimum: 0 }
+            avgSpeedMps: { type: [number, 'null'], minimum: 0 }
+            maxSpeedMps: { type: [number, 'null'], minimum: 0, maximum: 120 }
+            maxLeanLeftDegEstimated: { type: [number, 'null'], minimum: 0, maximum: 65 }
+            maxLeanRightDegEstimated: { type: [number, 'null'], minimum: 0, maximum: 65 }
+            maxAccelMps2Estimated: { type: [number, 'null'], minimum: 0 }
+            maxBrakeMps2Estimated: { type: [number, 'null'], minimum: 0 }
+            maxLateralMps2Estimated: { type: [number, 'null'], minimum: 0 }
+            ascentM: { type: [number, 'null'], minimum: 0 }
+            quality: { type: string, enum: [GOOD, FAIR, POOR, INVALID] }
+            qualityReasons: { type: array, items: { type: string } }
+            algorithmVersion: { type: string }
+            mountCalibrated: { type: boolean }
+            polyline: { type: string, maxLength: 500000 }
+            weather: { $ref: '#/components/schemas/Weather' }
+            syncStatus: { type: string, enum: [UPLOADING, READY], readOnly: true }
+            laps: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/Lap' } }
+    Weather:
+      type: object
+      required: [source, observedAt]
+      readOnly: true
+      properties:
+        source: { type: string }
+        observedAt: { type: string, format: date-time }
+        temperatureC: { type: [number, 'null'] }
+        precipitationMm: { type: [number, 'null'] }
+        windSpeedMps: { type: [number, 'null'] }
+    RidePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Ride' } }
