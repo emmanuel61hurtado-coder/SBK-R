@@ -164,6 +164,7 @@ En una curva estable se cumple `tan φ = v·ψ̇ / g`. El giroscopio solidario a
 | Buena | ≥ 95 % de muestras válidas, sin huecos > 10 s y precisión mediana ≤ 8 m |
 | Aceptable | ≥ 80 % de muestras válidas |
 | Baja | Resto |
+| No válida | Contiene ubicaciones simuladas |
 
 ## 6. Sincronización
 
