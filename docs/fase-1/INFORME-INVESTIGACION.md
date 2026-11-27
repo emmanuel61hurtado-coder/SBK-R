@@ -2,7 +2,7 @@
 
 **Proyecto:** aplicación propia de registro de rutas, telemetría y garaje para motociclistas (nombre por definir)
 **Fecha del informe:** 27-11-2026
-**Estado:** borrador para aprobación. No hay código todavía.
+**Estado:** aprobado el 27-11-2026. Las decisiones técnicas vigentes son las de la Fase 2, que sustituyen a las propuestas preliminares de la sección 7.
 
 ---
 
