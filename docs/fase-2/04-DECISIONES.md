@@ -79,3 +79,11 @@ Estado de todas: **aceptadas el 27-11-2026** con la aprobación de la Fase 2.
 - En Android e iOS, grabar en segundo plano requiere una compilación propia; no se puede dar por válido sin probarlo en un teléfono.
 - En un computador sin GPS la ubicación es aproximada; sirve sobre todo para consultar y gestionar.
 **Fase 3:** el prototipo separado se sustituye por la propia app, usando la marca y los tokens ya definidos.
+
+## ADR-016 · Sincronización genérica de registros en la 1.0
+**Fecha:** 27-11-2026.
+**Decisión:** el servidor sincroniza registros (`ride`, `motorcycle`, `maintenance`, `tire`, `reminder`, `circuit`, `zone`) como documentos con versión, y las posiciones por bloques. Sustituye en la 1.0 a los recursos por entidad del contrato v0 (ADR-012); la autenticación sigue el contrato.
+**Motivo:** el modelo de la app ya está definido y cambia deprisa; un protocolo único es más pequeño y más fácil de probar.
+**Conflictos:** si un registro cambió en dos dispositivos, gana el que sincroniza después y se informa al piloto; un borrado gana a una edición hecha en otro dispositivo.
+**Coste:** el servidor valida forma y tamaño, no las reglas de cada entidad. Antes de la comunidad (1.1) los recorridos necesitarán tablas propias.
+**Otros cambios:** acceso a datos con `JdbcClient` en lugar de JPA; las imágenes y PostGIS siguen pendientes; el borrado de cuenta es inmediato.
