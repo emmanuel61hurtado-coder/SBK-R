@@ -1,6 +1,6 @@
 # Fase 2 — Análisis funcional y arquitectura
 
-**Estado:** entregada el 27-11-2026, pendiente de aprobación.
+**Estado:** aprobada el 27-11-2026, con Colombia como mercado inicial.
 
 | Documento | Contenido |
 |---|---|

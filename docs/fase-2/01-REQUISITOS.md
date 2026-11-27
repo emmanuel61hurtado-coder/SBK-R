@@ -1,12 +1,12 @@
 # Fase 2 · 01 — Requisitos y alcance
 
-**Fecha:** 27-11-2026 · **Estado:** propuesto
+**Fecha:** 27-11-2026 · **Estado:** aprobado
 
 ## 1. Supuestos de trabajo
 
 | ID | Supuesto | Estado |
 |---|---|---|
-| S1 | Mercado inicial: **Colombia**. Normativa base: Ley 1581 de 2012 | Provisional: falta tu confirmación |
+| S1 | Mercado inicial: **Colombia**. Normativa base: Ley 1581 de 2012 | Confirmado el 27-11-2026 (la revisión legal sigue pendiente) |
 | S2 | Android primero; iOS después | Aceptado |
 | S3 | Idioma inicial: español; textos preparados para traducción | Provisional |
 | S4 | Unidades métricas por defecto, imperiales como opción | Provisional |

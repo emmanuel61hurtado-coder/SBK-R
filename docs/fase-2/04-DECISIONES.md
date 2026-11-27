@@ -1,6 +1,6 @@
 # Fase 2 · 04 — Registro de decisiones de arquitectura (ADR)
 
-Estado de todas: **propuestas el 27-11-2026**, pendientes de aprobación de la fase.
+Estado de todas: **aceptadas el 27-11-2026** con la aprobación de la Fase 2.
 
 ## ADR-001 · Monorepo
 **Decisión:** un repositorio con `backend/`, `mobile/` y `docs/`.
