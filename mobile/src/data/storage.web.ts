@@ -7,6 +7,8 @@ let opening: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
   opening ??= new Promise((resolve, reject) => {
+    // Pide al navegador que no borre los datos si falta espacio. Puede negarse.
+    navigator.storage?.persist?.().catch(() => {});
     const request = indexedDB.open(DB, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
     request.onsuccess = () => resolve(request.result);
