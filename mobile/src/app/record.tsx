@@ -7,6 +7,7 @@ import { location } from '../data/location';
 import { finish, pause, resume, start, useRecorder, type Active } from '../data/recorder';
 import { readSamples } from '../data/samples';
 import { useStore } from '../data/store';
+import { syncIfSignedIn } from '../data/sync';
 import { distanceUnit, distanceValue, fmtDuration, speedUnit, speedValue } from '../domain/format';
 import type { RideMode, Sample } from '../domain/types';
 import { Button, Card, Choice, Confirm, Notice, Row, Screen, Stat, T } from '../ui/components';
@@ -187,6 +188,7 @@ function Recording({ active }: { active: Active }) {
   const end = () =>
     run(async () => {
       const ride = await finish();
+      void syncIfSignedIn();
       router.replace(ride ? `/ride/${ride.id}` : '/');
     });
 

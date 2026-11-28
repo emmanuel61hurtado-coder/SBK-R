@@ -29,6 +29,19 @@ export async function appendSamples(rideId: string, count: number, added: Sample
   await storage.set(key(rideId, index), JSON.stringify(block));
 }
 
+export async function readChunk(rideId: string, index: number): Promise<Sample[]> {
+  const raw = await storage.get(key(rideId, index));
+  return raw ? (JSON.parse(raw) as Sample[]) : [];
+}
+
+export const writeChunk = (rideId: string, index: number, samples: Sample[]) =>
+  storage.set(key(rideId, index), JSON.stringify(samples));
+
+export async function chunkCount(rideId: string): Promise<number> {
+  const prefix = `samples:${rideId}:`;
+  return (await storage.keys()).filter((k) => k.startsWith(prefix)).length;
+}
+
 export async function deleteSamples(rideId: string): Promise<void> {
   const prefix = `samples:${rideId}:`;
   for (const k of await storage.keys()) if (k.startsWith(prefix)) await storage.remove(k);

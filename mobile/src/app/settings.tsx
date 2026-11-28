@@ -1,12 +1,15 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 
+import { signOut } from '../data/api';
 import { newId } from '../data/id';
 import { location } from '../data/location';
 import { discard } from '../data/recorder';
 import { readSamples } from '../data/samples';
 import { shareText } from '../data/share';
 import { deleteEverything, update, useStore, type Settings } from '../data/store';
+import { resetSync } from '../data/sync';
 import type { Coordinate } from '../domain/types';
 import { Button, Card, Choice, Confirm, Dialog, Item, Notice, Screen, T } from '../ui/components';
 import { Form, numberOrNull } from '../ui/form';
@@ -77,10 +80,15 @@ export default function SettingsScreen() {
         <Button label={busy ? 'Espera…' : 'Crear zona en mi ubicación actual'} disabled={busy} onPress={() => void here()} />
       </Card>
 
+      <Card title="Cuenta">
+        <T muted>Opcional: sirve para sincronizar entre dispositivos.</T>
+        <Button label="Cuenta y sincronización" onPress={() => router.push('/account')} />
+      </Card>
+
       <Card title="Tus datos">
         <T>
-          Todo se guarda solo en {Platform.OS === 'web' ? 'este navegador' : 'este teléfono'}. Todavía no hay cuentas ni
-          sincronización entre dispositivos.
+          Se guardan en {Platform.OS === 'web' ? 'este navegador' : 'este teléfono'} y, solo si inicias sesión, también en
+          tu cuenta.
         </T>
         <Button label="Descargar una copia (JSON)" disabled={busy} onPress={() => void exportAll()} />
         <Button kind="danger" label="Borrar todos mis datos" disabled={busy} onPress={() => setConfirm(true)} />
@@ -115,11 +123,14 @@ export default function SettingsScreen() {
       <Confirm
         visible={confirm}
         title="Borrar todos mis datos"
-        message="Se eliminarán recorridos, garaje, circuitos, zonas y ajustes de este dispositivo. No se puede deshacer."
+        message="Se eliminarán recorridos, garaje, circuitos, zonas y ajustes de este dispositivo y se cerrará la sesión. Lo ya sincronizado sigue en tu cuenta. No se puede deshacer."
         action="Borrar todo"
         onConfirm={() =>
           void run(async () => {
             await discard();
+            // Cierra la sesión para que lo borrado no se vuelva a descargar. La cuenta no se elimina.
+            await signOut();
+            await resetSync();
             await deleteEverything();
           })
         }

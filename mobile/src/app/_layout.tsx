@@ -6,6 +6,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { restore, useRecorder } from '../data/recorder';
 import { load, useData, useDataError } from '../data/store';
+import { syncIfSignedIn } from '../data/sync';
 import { Button, Notice } from '../ui/components';
 import { color, size, space, touch } from '../ui/theme';
 
@@ -17,7 +18,7 @@ const SECTIONS = [
   { href: '/settings', label: 'Ajustes' },
 ] as const;
 
-const SECTION_OF: Record<string, string> = { ride: '/history', compare: '/history', circuit: '/circuits', bike: '/garage', record: '/' };
+const SECTION_OF: Record<string, string> = { ride: '/history', compare: '/history', circuit: '/circuits', bike: '/garage', record: '/', account: '/settings' };
 
 function Navigation({ wide }: { wide: boolean }) {
   const path = usePathname();
@@ -56,6 +57,7 @@ export default function RootLayout() {
   const boot = () => {
     load()
       .then(restore)
+      .then(() => void syncIfSignedIn())
       .catch(() => {});
   };
   useEffect(boot, []);

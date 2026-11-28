@@ -7,7 +7,7 @@ import { color, radius, size, space, touch } from './theme';
 export type Field = {
   key: string;
   label: string;
-  type?: 'text' | 'number' | 'date';
+  type?: 'text' | 'number' | 'date' | 'email' | 'password';
   required?: boolean;
   min?: number;
   max?: number;
@@ -20,6 +20,7 @@ export const numberOrNull = (v: string) => (v.trim() === '' ? null : Number(v.re
 
 function problem(f: Field, raw: string): string | null {
   const v = raw.trim();
+  if (f.type === 'email' && v && !/^[^\s@]+@[^\s@]+$/.test(v)) return `${f.label}: escribe un correo válido`;
   if (!v) return f.required ? `Falta: ${f.label}` : null;
   if (f.type === 'number') {
     const n = numberOrNull(v) as number;
@@ -45,7 +46,10 @@ export function Input({ label, value, onChange, field }: { label: string; value:
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
-        inputMode={field?.type === 'number' ? 'decimal' : 'text'}
+        inputMode={field?.type === 'number' ? 'decimal' : field?.type === 'email' ? 'email' : 'text'}
+        secureTextEntry={field?.type === 'password'}
+        autoCapitalize={field?.type === 'email' || field?.type === 'password' ? 'none' : undefined}
+        autoCorrect={field?.type === 'email' || field?.type === 'password' ? false : undefined}
         placeholder={field?.type === 'date' ? 'AAAA-MM-DD' : undefined}
         placeholderTextColor={color.textMuted}
         multiline={field?.multiline}
@@ -62,6 +66,7 @@ export function Form({
   submit,
   onSubmit,
   onCancel,
+  cancel = 'Cancelar',
 }: {
   fields: Field[];
   initial: Values;
@@ -69,13 +74,17 @@ export function Form({
   /** Devuelve un mensaje si la combinación de valores no es válida. */
   onSubmit: (values: Values) => string | void;
   onCancel: () => void;
+  cancel?: string;
 }) {
   const [values, setValues] = useState<Values>(initial);
   const [error, setError] = useState<string | null>(null);
   const send = () => {
     const bad = fields.map((f) => problem(f, values[f.key] ?? '')).find(Boolean);
     if (bad) return setError(bad);
-    const trimmed = Object.fromEntries(fields.map((f) => [f.key, (values[f.key] ?? '').trim()]));
+    const trimmed = Object.fromEntries(
+      // Las contraseñas se envían tal cual.
+      fields.map((f) => [f.key, f.type === 'password' ? (values[f.key] ?? '') : (values[f.key] ?? '').trim()]),
+    );
     setError(onSubmit(trimmed) || null);
   };
   return (
@@ -85,7 +94,7 @@ export function Form({
       ))}
       {error ? <Notice kind="danger">{error}</Notice> : null}
       <Row>
-        <Button label="Cancelar" onPress={onCancel} />
+        <Button label={cancel} onPress={onCancel} />
         <Button kind="primary" label={submit} onPress={send} />
       </Row>
     </View>

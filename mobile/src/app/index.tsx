@@ -19,8 +19,8 @@ export default function Home() {
         <Card title="Tu ubicación, bajo tu control">
           <T>La app usa tu ubicación solo mientras grabas un recorrido que tú inicias.</T>
           <T>
-            En esta versión tus recorridos y tu garaje se guardan únicamente en este dispositivo. Si borras la app o los
-            datos del navegador, se pierden: exporta una copia desde Ajustes.
+            Tus recorridos y tu garaje se guardan en este dispositivo. Si no creas una cuenta, borrar la app o los datos
+            del navegador los elimina: exporta una copia desde Ajustes.
           </T>
           <T>
             El mapa de fondo se descarga de OpenStreetMap, que recibe las zonas que consultas. Puedes desactivarlo en
