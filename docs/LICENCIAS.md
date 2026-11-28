@@ -20,6 +20,7 @@ Licencia declarada por cada paquete instalado.
 | expo-sharing | 58.0.24 | MIT |
 | expo-sqlite | 58.0.18 | MIT |
 | expo-status-bar | 58.0.5 | MIT |
+| expo-system-ui | 58.0.7 | MIT |
 | expo-task-manager | 58.0.14 | MIT |
 | react | 19.3.0 | MIT |
 | react-dom | 19.3.0 | MIT |
