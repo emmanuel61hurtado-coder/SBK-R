@@ -1,0 +1,68 @@
+# Genera un APK de prueba. Se ejecuta al subir una etiqueta apk-* o a mano desde la pestaña Actions.
+# El APK va firmado con la clave de depuración: sirve para probar, no para publicar en Google Play.
+name: Generar APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['apk-*']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      # Vacía: la app funciona solo en local. Se define en Settings → Secrets and variables → Actions → Variables.
+      EXPO_PUBLIC_API_URL: ${{ vars.SBKR_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm test
+      - name: Generar el proyecto Android
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: '1'
+      - name: Compilar el APK
+        working-directory: mobile/android
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a 2>&1 | tee ../build.log
+        env:
+          NODE_ENV: production
+      # Deja el motivo del fallo visible en el resumen de la ejecución.
+      - name: Mostrar el error
+        if: failure()
+        run: |
+          test -f build.log || exit 0
+          resumen=$( (grep -E -A6 "What went wrong|^e: |error:" build.log || tail -n 40 build.log) | head -n 60 )
+          resumen="${resumen//'%'/'%25'}"
+          resumen="${resumen//$'\n'/'%0A'}"
+          echo "::error title=Fallo al compilar Android::$resumen"
+      - name: Preparar el archivo
+        run: |
+          mkdir -p salida
+          cp android/app/build/outputs/apk/release/app-release.apk salida/trazada-prueba.apk
+          sha256sum salida/trazada-prueba.apk | tee salida/trazada-prueba.apk.sha256
+          echo "::notice title=APK generado::$(du -h salida/trazada-prueba.apk | cut -f1) · SHA-256 $(cut -d' ' -f1 salida/trazada-prueba.apk.sha256)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trazada-apk
+          path: mobile/salida/
+          if-no-files-found: error
+          retention-days: 30
