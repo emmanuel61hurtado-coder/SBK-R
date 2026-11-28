@@ -1,0 +1,36 @@
+# Configuración segura por defecto: sin claves ni contraseñas. Todo secreto llega por variables de entorno.
+spring:
+  application:
+    name: sbkr-api
+  datasource:
+    url: ${SBKR_DB_URL:jdbc:postgresql://localhost:5432/sbkr}
+    username: ${SBKR_DB_USER:sbkr}
+    password: ${SBKR_DB_PASSWORD:}
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+sbkr:
+  jwt:
+    issuer: ${SBKR_JWT_ISSUER:sbkr}
+    # Clave RSA privada en formato PKCS#8 PEM.
+    private-key-file: ${SBKR_JWT_PRIVATE_KEY_FILE:}
+    ephemeral: false
+  mail:
+    # smtp exige spring.mail.host; log (solo desarrollo) escribe los códigos en la consola.
+    mode: ${SBKR_MAIL_MODE:smtp}
+    from: ${SBKR_MAIL_FROM:no-reply@localhost}
+  cors:
+    allowed-origins: ${SBKR_CORS_ORIGINS:}
+  rate-limit:
+    per-minute-per-account: 8
+    per-minute-per-ip: 60

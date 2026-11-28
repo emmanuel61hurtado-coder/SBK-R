@@ -1,0 +1,9 @@
+# Solo para desarrollo en el propio computador.
+sbkr:
+  jwt:
+    # Clave generada al arrancar: las sesiones caducan al reiniciar.
+    ephemeral: true
+  mail:
+    mode: log
+  cors:
+    allowed-origins: http://localhost:8085,http://localhost:8081
