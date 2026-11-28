@@ -1,6 +1,6 @@
 # Registro de licencias y atribuciones
 
-Estado a 27-11-2026: la app ya incorpora dependencias; el backend todavía no.
+Estado a 27-11-2026: la app y el servidor ya incorporan dependencias.
 
 ## App: dependencias directas incorporadas
 
@@ -16,6 +16,7 @@ Licencia declarada por cada paquete instalado.
 | expo-linking | 58.0.17 | MIT |
 | expo-location | 58.0.23 | MIT |
 | expo-router | 58.0.33 | MIT |
+| expo-secure-store | 58.0.3 | MIT |
 | expo-sharing | 58.0.24 | MIT |
 | expo-sqlite | 58.0.18 | MIT |
 | expo-status-bar | 58.0.5 | MIT |
@@ -44,21 +45,23 @@ La mayoría son MIT, ISC o BSD. Requieren atención antes de distribuir: paquete
 
 `mobile/` partió de la plantilla de Expo (MIT, © 650 Industries). Su aviso se conserva en `mobile/LICENSE-plantilla-expo`.
 
-## Backend previsto, aún sin incorporar (fuente: POM en Maven Central)
+## Servidor: dependencias directas incorporadas
 
-| Artefacto | Versión | Licencia |
-|---|---|---|
-| Spring Boot | 4.2.0 | Apache 2.0 |
-| Spring Modulith | 2.2.0 | Apache 2.0 |
-| Flyway | 13.13.0 | Apache 2.0 (según el POM padre) |
-| springdoc-openapi | 3.2.1 | Apache 2.0 (según el POM padre) |
-| Testcontainers (opcional) | 2.0.5 | MIT |
-| Driver JDBC de PostgreSQL | 42.7.15 | BSD-2-Clause |
-| ArchUnit | 1.5.1 | Apache 2.0 y BSD |
+Versiones gestionadas por Spring Boot 4.2.0, salvo las indicadas.
 
-## Por verificar al incorporar
+| Artefacto | Licencia |
+|---|---|
+| Spring Boot y sus *starters* (web, seguridad, JDBC, validación, correo, actuator, Flyway) | Apache 2.0 |
+| Spring Modulith 2.2.0 (solo pruebas) | Apache 2.0 |
+| Flyway (`flyway-database-postgresql`) | Apache 2.0 |
+| Driver JDBC de PostgreSQL | BSD-2-Clause |
+| Bouncy Castle `bcprov-jdk18on` 1.87 | Bouncy Castle Licence, según su POM ([texto](https://www.bouncycastle.org/licence.html)) |
 
-Spring Security, Nimbus JOSE+JWT, JUnit 5, Mockito, PostgreSQL y las tipografías de la marca (la app usa hoy las del sistema).
+Las dependencias transitivas incluyen otras licencias (por ejemplo EPL en herramientas de registro y pruebas). Falta generar el inventario completo antes de distribuir.
+
+## Por verificar
+
+PostgreSQL y las tipografías de la marca (la app usa hoy las del sistema).
 
 ## Datos y servicios
 
