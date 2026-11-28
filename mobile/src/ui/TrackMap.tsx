@@ -1,7 +1,7 @@
 // Mapa del trazado en proyección Web Mercator, con fondo opcional de OpenStreetMap.
 // Los servidores públicos de OSM sirven para desarrollo; producción necesita un proveedor propio.
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line as SvgLine, Path } from 'react-native-svg';
 
 import type { Coordinate, Line } from '../domain/types';
@@ -10,6 +10,8 @@ import { color, radius, size, space } from './theme';
 
 const TILE = 256;
 const TILE_URL = process.env.EXPO_PUBLIC_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// La política de OpenStreetMap exige identificar la aplicación; el navegador ya lo hace por su cuenta.
+const TILE_HEADERS = Platform.OS === 'web' ? undefined : { 'User-Agent': 'Trazada/1.0' };
 
 const project = (p: Coordinate, zoom: number) => {
   const scale = TILE * 2 ** zoom;
@@ -86,7 +88,7 @@ export function TrackMap({
         for (let ty = Math.floor(origin.y / TILE); ty * TILE < origin.y + height; ty++) {
           if (ty < 0 || ty >= count) continue;
           const uri = TILE_URL.replace('{z}', String(zoom)).replace('{x}', String(((tx % count) + count) % count)).replace('{y}', String(ty));
-          images.push(<Image key={uri} source={{ uri }} style={{ position: 'absolute', left: tx * TILE - origin.x, top: ty * TILE - origin.y, width: TILE, height: TILE, opacity: 0.55 }} />);
+          images.push(<Image key={uri} source={{ uri, headers: TILE_HEADERS }} style={{ position: 'absolute', left: tx * TILE - origin.x, top: ty * TILE - origin.y, width: TILE, height: TILE, opacity: 0.55 }} />);
         }
       }
     }
