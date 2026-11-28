@@ -26,3 +26,31 @@ jobs:
       - run: npm test
       - run: python3 ../design/tools/check_contrast.py
       - run: npm run build:web
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sbkr
+          POSTGRES_DB: sbkr_test
+          # Base efímera que solo existe durante este trabajo, sin contraseña.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sbkr" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SBKR_DB_URL: jdbc:postgresql://localhost:5432/sbkr_test
+      SBKR_DB_USER: sbkr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B verify
