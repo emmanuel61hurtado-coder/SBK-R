@@ -12,8 +12,8 @@ Aplicación propia para motociclistas: registro de recorridos, telemetría estim
 | 1 | Investigación | Aprobada — [informe](docs/fase-1/INFORME-INVESTIGACION.md) |
 | 2 | Análisis funcional y arquitectura | Aprobada — [índice](docs/fase-2/README.md) |
 | 3 | Diseño de interfaz | Marca y tokens hechos; el prototipo se sustituyó por la app |
-| 4 | Backend | **Pendiente** |
-| 5 | App (web, Android, iOS) | Primera versión local; sin cuentas |
+| 4 | Backend | Cuentas y sincronización probadas en local; sin desplegar |
+| 5 | App (web, Android, iOS) | Primera versión, con cuenta opcional |
 | 6 | GPS, mapas y estadísticas | Programado; sin pruebas de campo |
 | 7 | Pruebas funcionales y de seguridad | Pendiente |
 | 8 | Preparación para producción | Pendiente |
@@ -31,7 +31,7 @@ Abre <http://localhost:8085>. Más detalles en [uso en cada dispositivo](docs/US
 
 ## Tecnologías
 
-En uso: React Native con TypeScript (Expo) y ubicación nativa. Previstas: Spring Boot con Java, PostgreSQL, JWT, API REST y un proveedor de mapas para producción.
+React Native con TypeScript (Expo), ubicación nativa, [Spring Boot con Java, PostgreSQL, JWT y API REST](backend/README.md). Pendiente: un proveedor de mapas para producción.
 
 ## Forma de trabajo
 
