@@ -2,6 +2,7 @@
 // Requiere una compilación propia; en Expo Go no hay grabación en segundo plano.
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 import type { Fix, LocationSource, Sink } from './location.types';
 
@@ -38,6 +39,10 @@ export const location: LocationSource = {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (!permission.granted) {
       return { ok: false, reason: 'Sin permiso de ubicación no se puede grabar. Concédelo en los ajustes de la app.' };
+    }
+    // Desde Android 13 hace falta permiso para ver el aviso de grabación. Sin él se graba igualmente.
+    if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
+      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS).catch(() => {});
     }
     return { ok: true };
   },
