@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import { color, radius, size, space, touch } from './theme';
 
@@ -146,8 +146,10 @@ export function Item({ title, subtitle, onPress, right }: { title: string; subti
 }
 
 export function Dialog({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  // En web el cierre animado depende de un evento que el navegador puede no emitir: el diálogo quedaría visible.
+  const animation = Platform.OS === 'web' ? 'none' : 'fade';
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={animation} onRequestClose={onClose}>
       <View style={s.backdrop}>
         <ScrollView style={s.dialog} contentContainerStyle={s.dialogContent} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={s.cardTitle}>
