@@ -41,11 +41,12 @@ export const emptyData = (): Data => ({
 const KEY = 'data';
 let data: Data | null = null;
 let error: string | null = null;
-let loading: Promise<Data> | null = null;
+let loading: Promise<void> | null = null;
 let writing: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+/** Lee los datos la primera vez; siempre resuelve con la versión vigente, no con la de la primera lectura. */
 export function load(): Promise<Data> {
   loading ??= storage
     .get(KEY)
@@ -55,7 +56,6 @@ export function load(): Promise<Data> {
       data = { ...base, ...saved, settings: { ...base.settings, ...saved.settings } };
       error = null;
       emit();
-      return data;
     })
     .catch((e) => {
       // No se sobrescribe nada: si la lectura falla, los datos guardados se conservan.
@@ -64,7 +64,7 @@ export function load(): Promise<Data> {
       emit();
       throw e;
     });
-  return loading;
+  return loading.then(() => data as Data);
 }
 
 export async function update(change: (d: Data) => Data): Promise<void> {
