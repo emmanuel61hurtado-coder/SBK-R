@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Computador | Navegador | No | Probado en el navegador integrado, con ubicación simulada |
 | Teléfono o tableta | Web instalable (PWA) | No | Probado solo en tamaño de teléfono emulado; **falta un teléfono real** |
-| Android | App instalada (APK) | Sí, por diseño | APK de prueba generado en GitHub; **sin instalar ni probar en un teléfono** |
+| Android | App instalada (APK) | Sí, por diseño | APK instalado en un teléfono (30-11-2026); **grabación sin comprobar** |
 | iPhone y iPad | App instalada | Sí, por diseño | El código compila a JavaScript; **no se ha generado ni probado** |
 
 ## 1. En este computador
