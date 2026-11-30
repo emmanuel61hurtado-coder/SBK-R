@@ -12,7 +12,8 @@
 | `expo-doctor` | 20 de 20 comprobaciones |
 | Contraste WCAG de los colores | 25 parejas, ninguna falla |
 | Compilación web, y paquetes JavaScript de Android e iOS | Correctas |
-| Verificación en GitHub Actions | Ver la pestaña Actions del repositorio |
+| Verificación en GitHub Actions | Correcta en el commit `63bfc2a` (28-11-2026) |
+| APK de Android | Compilado en GitHub (etiqueta `apk-1.0.0-1`, unos 50 MB). **No se ha instalado ni probado** |
 
 ### En el navegador integrado (ubicación simulada: círculo de 80 m de radio a 20 m/s)
 
